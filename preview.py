@@ -35,7 +35,7 @@ def image_files(config, rules, workdir):
         rule = rules.get(datatype) or {}
         files = rule.get("files", [])
         rule_name = rule.get("name", "")
-    declared = set()
+    declared_paths = []
     for rank, field in enumerate(files):
         name = field.get("filename", "")
         source = config.get(field["id"])
@@ -45,7 +45,7 @@ def image_files(config, rules, workdir):
         if not path.is_file():
             path = workdir / source
         if path.is_file():
-            declared.add(name)
+            declared_paths.append(path)
             yield rank, name, path, rule_name == "neuro/parcellation/volume"
 
     # App-produced generic/image outputs can use their own filenames. Only examine
@@ -58,8 +58,12 @@ def image_files(config, rules, workdir):
         if folder.is_dir():
             for path in folder.iterdir():
                 name = str(path.relative_to(output))
-                if name not in declared and path.name.lower().endswith(RASTERS) and path.is_file():
-                    yield len(files), name, path, False
+                if not path.name.lower().endswith(RASTERS) or not path.is_file():
+                    continue
+                # The validator can archive image.png and the producer's original name for one file.
+                if any(path.samefile(declared) for declared in declared_paths):
+                    continue
+                yield len(files), name, path, False
 
 
 def resize_slice(pixels, visible, size):
