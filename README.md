@@ -23,13 +23,29 @@
 | | |
 |---|---|
 | 🗂️ **Datatype** | `neuro/mask` |
-| 🐳 **Container** | none (plain bash and `jq`) |
+| 🐳 **Container** | `brainlife/dipy` pinned by digest for previews |
 | 📜 **Script** | [`main`](main) |
-| 🕰️ **Last change** | 2024-05-08 |
 
 ## ✅ What it checks
 
 - No checks yet: copies the mask to `output/mask.nii.gz` and reports no errors
+
+## Preview
+
+After copying the mask, the validator adds an embedded PNG montage to `product.json`.
+The dataset's Product panel displays labeled sagittal, coronal, and axial views.
+The renderer uses the NIfTI affine and voxel sizes, and chooses slices containing
+foreground when the mask is sparse. The original NIfTI remains available to the
+interactive dataset viewer.
+
+Preview generation is optional. An unreadable volume, an unsupported image, or a
+container failure adds a warning and preserves the original copy behavior. These
+previews use the saved dataset product and require no secondary archive task.
+
+`preview.py` is shared with `brainlife/validator-catalog` by source copy so each
+App checkout is self-contained. Keep renderer changes and regression tests aligned
+between the two repositories. The runtime is the existing anatomy validator's
+`brainlife/dipy:1.1.1` image, pinned in `main` by its manifest digest.
 
 ## ⚙️ How brainlife.io runs it
 
@@ -44,7 +60,11 @@ git clone https://github.com/brainlife/validator-neuro-mask && cd validator-neur
 cat product.json
 ```
 
-Needs bash, `jq`.
+Needs bash and `jq`. Preview generation uses Singularity and the pinned container.
+
+Run the regression tests with `pip install pytest numpy nibabel pillow` followed
+by `pytest -q tests`. Tests cover the launcher, sparse and extensionless inputs,
+preview failures, retries, and byte-for-byte preservation of the archived mask.
 
 ## 🔗 Related
 
