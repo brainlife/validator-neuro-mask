@@ -41,6 +41,8 @@ interactive dataset viewer.
 Preview generation is optional. An unreadable volume, an unsupported image, or a
 container failure adds a warning and preserves the original copy behavior. These
 previews use the saved dataset product and require no secondary archive task.
+When validation succeeds and the `secondary` path is absent, the product declares
+`"secondary": false` so the warehouse can skip that task.
 
 `preview.py` is shared with `brainlife/validator-catalog` by source copy so each
 App checkout is self-contained. Keep renderer changes and regression tests aligned
