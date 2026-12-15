@@ -13,7 +13,8 @@ cp -- "$MASK" output/mask.nii.gz
 
 validator_dir=$(cd -- "$(dirname -- "$0")" && pwd)
 preview_image="docker://brainlife/dipy@sha256:c8995b74bc8d5389f770a31f39ab38815063e83940ac6f2390856601c950e143"
-if ! singularity exec -e "$preview_image" python3 "$validator_dir/preview.py"; then
+if ! singularity exec -e "$preview_image" python3 "$validator_dir/preview.py" &&
+    ! python3 "$validator_dir/preview.py" --runtime-failed; then
     jq '.warnings += ["Mask preview generation could not run; the original mask is available in the dataset viewer."]' \
         product.json > product-preview-warning.json
     mv product-preview-warning.json product.json

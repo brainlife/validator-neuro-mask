@@ -213,7 +213,10 @@ def update_product(config_path, product_path, rules_path=None, runtime_failed=Fa
         files.sort(key=lambda item: (item[0], item[1]))
         del files[MAX_FILES:]
     generated = []
-    warnings = ["Image preview runtime failed; see the validator log for details."] if runtime_failed else []
+    warnings = []
+    if runtime_failed:
+        warnings.append("Mask preview generation could not run; the original mask is available in the dataset viewer."
+                        if rules_path is None else "Image preview runtime failed; see the validator log for details.")
     for _, name, path, categorical in files:
         try:
             if name.lower().endswith(VOLUMES):
@@ -235,7 +238,16 @@ def update_product(config_path, product_path, rules_path=None, runtime_failed=Fa
         print("WARNING", warning)
         if warning not in product.setdefault("warnings", []):
             product["warnings"].append(warning)
-    if not generated and not warnings and entries == kept:
+    if rules_path is None:
+        product.pop("secondary", None)
+        if product.get("errors") == []:
+            try:
+                (config_path.parent / "secondary").lstat()
+            except FileNotFoundError:
+                product["secondary"] = False
+            except OSError:
+                pass  # An inconclusive lookup leaves archiving to the warehouse.
+    elif not generated and not warnings and entries == kept:
         return
     # Amaretti reads the entire JSON document with a 1 MiB limit, including any
     # existing products and warnings. Never discard those to make a preview fit.
